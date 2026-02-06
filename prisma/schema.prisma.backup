@@ -1,0 +1,141 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+}
+
+model User {
+  id             String          @id @default(uuid())
+  email          String          @unique
+  passwordHash   String?
+  provider       AuthProvider    @default(EMAIL)
+  googleId       String?         @unique
+  createdAt      DateTime        @default(now())
+  brokerAccounts BrokerAccount[]
+  strategies     Strategy[]
+
+  @@map("users")
+}
+
+enum Broker {
+  ANGEL_ONE
+}
+
+model BrokerAccount {
+  id                  String     @id @default(uuid())
+  userId              String
+  user                User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  broker              Broker
+  clientId            String
+  accountHolderName   String?    // Name of the account holder fetched from broker API
+  apiKeyEncrypted     String
+  apiSecretEncrypted  String
+  totpSeedEncrypted   String
+  createdAt           DateTime   @default(now())
+  strategies          Strategy[]
+
+  @@unique([userId, broker])
+  @@map("broker_accounts")
+}
+
+enum StrategyState {
+  STOPPED
+  RUNNING
+  PAUSED
+  ERROR
+}
+
+model Strategy {
+  id               String        @id @default(uuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brokerAccountId  String
+  brokerAccount    BrokerAccount @relation(fields: [brokerAccountId], references: [id], onDelete: Cascade)
+  name             String
+  isEnabled        Boolean       @default(true)
+  state            StrategyState @default(STOPPED)
+  strategyToken    String        @unique
+  createdAt        DateTime      @default(now())
+  positions        Position[]
+
+  @@map("strategies")
+}
+
+enum PositionDirection {
+  LONG
+  SHORT
+}
+
+enum PositionStatus {
+  OPEN
+  CLOSED
+}
+
+enum ClosedReason {
+  LX     // Long exit signal
+  SX     // Short exit signal
+  SL     // Stop loss hit
+  TSL    // Trailing stop loss hit
+  TARGET // Target hit
+}
+
+model Position {
+  id           String            @id @default(uuid())
+  strategyId   String
+  strategy     Strategy          @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+  direction    PositionDirection
+  entryPrice   Float
+  quantity     Int
+  status       PositionStatus    @default(OPEN)
+  openedAt     DateTime          @default(now())
+  closedAt     DateTime?
+  closedReason ClosedReason?
+  orders       Order[]
+
+  @@map("positions")
+}
+
+enum OrderSide {
+  BUY
+  SELL
+}
+
+enum OrderStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  positionId    String
+  position      Position    @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  brokerOrderId String?
+  symbol        String
+  side          OrderSide
+  quantity      Int
+  price         Float?
+  status        OrderStatus @default(PENDING)
+  errorMessage  String?
+  createdAt     DateTime    @default(now())
+
+  @@map("orders")
+}
+
+model HealthCheck {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  @@map("health_checks")
+}

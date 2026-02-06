@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+coverage/
+
+# Database
+*.db
+*.sqlite
+.venv/
+.venv/
+venv/
+.env
+.env.*
+node_modules/
+.DS_Store
+/tmp/
+.idea/
+.vscode/
+dist/
+build/
+*.log
+data/angel-one-contract-master.json

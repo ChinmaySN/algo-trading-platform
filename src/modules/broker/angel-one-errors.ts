@@ -1,0 +1,62 @@
+/**
+ * Mapping of Angel One / SmartAPI error codes to human-friendly descriptions.
+ * See documentation error codes (AG8001, AB8050, AB1007, etc.)
+ */
+export const ERROR_CODE_MAP: Record<string, string> = {
+  AG8001: 'Invalid token - authentication failed',
+  AG8002: 'Token expired - please re-authenticate',
+  AG8003: 'Token missing - Authorization header required',
+  AB8050: 'Invalid refresh token',
+  AB8051: 'Refresh token expired',
+  AB1000: 'Invalid email or password',
+  AB1001: 'Invalid email format',
+  AB1002: 'Invalid password length',
+  AB1003: 'Client already exists',
+  AB1004: 'Internal server error - try again later',
+  AB1005: 'User Type must be USER',
+  AB1006: 'Client is blocked for trading',
+  AB1007: 'AMX error - broker-side issue',
+  AB1008: 'Invalid order variety',
+  AB1009: 'Symbol not found',
+  AB1010: 'AMX session expired',
+  AB1011: 'Client not login',
+  AB1012: 'Invalid Product Type',
+  AB1013: 'Order not found',
+  AB1014: 'Trade not found',
+  AB1015: 'Holding not found',
+  AB1016: 'Position not found',
+  AB1017: 'Position conversion failed',
+  AB1018: 'Failed to get symbol details',
+  AB2000: 'Error not specified',
+  AB2001: 'Internal Error, Please try after sometime',
+  AB1031: 'Old Password Mismatch',
+  AB1032: 'User Not Found',
+  AB2002: 'ROBO order is block',
+  AB4008: 'ordertag length should be less than 20 characters',
+  AB9000: 'Internal Server Error',
+  AB9001: 'Invalid Parameters',
+  AB9002: 'Method Not Allowed',
+  AB9003: 'Invalid Client ID',
+  AB9004: 'Invalid Status Array Size',
+  AB9005: 'Invalid Session ID',
+  AB9006: 'Invalid Order Quantity',
+  AB9007: 'Invalid Disclosed Quantity',
+  AB9008: 'Invalid Price',
+  AB9009: 'Invalid Trigger Price',
+  AB9010: 'Invalid Exchange Segment',
+  AB9011: 'Invalid Symbol Token',
+  AB9012: 'Invalid Trading Symbol',
+  AB9013: 'Invalid Rule ID',
+  AB9014: 'Invalid Order Side',
+  AB9015: 'Invalid Product Type',
+  AB9016: 'Invalid Time Period',
+  AB9017: 'Invalid Page Value',
+  AB9018: 'Invalid Count Value',
+  AG1000: 'Already registered for today',
+  AG2001: 'General EDIS error',
+};
+
+export function mapErrorCode(code?: string, fallback?: string) {
+  if (!code) return fallback || 'Unknown SmartAPI error';
+  return ERROR_CODE_MAP[code] || fallback || `Unknown error code: ${code}`;
+}
